@@ -1,5 +1,5 @@
 import React from 'react'
-import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenBoxIcon, PenSquare, Plus, User, X } from "lucide-react"
+import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenBoxIcon, PenSquare, Plus, User, X, Settings } from "lucide-react"
 import { useState } from 'react'
 import { useEffect } from 'react'
 import { getConversations } from '../features/getConversations'
@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { addConversation, setConversations, setSelectedConversation } from '../redux/conversationSlice'
 
 import { createConversation } from '../features/createConversation'
-// import { logOut } from '../features/logOut'
+import logOut from '../features/logOut'
 import { setUserData } from '../redux/userSlice'
 import BillingDrawer from './BillingDrawer'
 function SideBar() {
@@ -130,7 +130,7 @@ function SideBar() {
                             <X />
                         </button>
                         <span className='text-[16px] font-semibold text-slate-100 tracking-tight flex-1'>
-                            CortexAI
+                            LuminousAI
                         </span>
                         <span className='text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide'>{userData?.plan || "free"}</span>
                         <button className='flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer'
@@ -217,12 +217,19 @@ function SideBar() {
                                     </button>
                                     <button className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'
                                         onClick={() => {
-                                            // logOut();
+                                            logOut();
                                             dispatch(setUserData(null))
                                         }}
                                     >
                                         <LogOut size={16} />
                                     </button>
+
+                                    <button className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'
+                                    >
+                                        < Settings />
+                                    </button>
+
+
                                 </div>
                             </div>)
                             :
