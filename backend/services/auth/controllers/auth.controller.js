@@ -19,11 +19,13 @@ export const login = async (req, res) => {
 
         const sessionId = crypto.randomUUID()
 
-        await redis.set(`session:${sessionId}`, JSON.stringify({
+        await redis.set(`session-${sessionId}`, JSON.stringify({
             userId: user._id,
             email: user.email,
             avatar: user.avatar
         }), "EX", 7 * 24 * 60 * 60)
+
+        // await redis.set(`user-session-${user._id}`, sessionId, "EX", 7 * 24 * 60 * 60)
 
         res.cookie("session", sessionId, {
             httpOnly: true,
@@ -43,7 +45,7 @@ export const login = async (req, res) => {
 export const logout = async (req, res) => {
     try {
         const sessionId = req.cookies?.session
-        await redis.del(`session:${sessionId}`)
+        await redis.del(`session-${sessionId}`)
         res.clearCookie("session")
         res.status(200).json({ message: "User logged out" })
     }
@@ -53,17 +55,17 @@ export const logout = async (req, res) => {
     }
 }
 
-export const updateUserPayment = async (req, res) =>{
-    try{
-        const {plan, credits, UserId } = req.body
+export const updateUserPayment = async (req, res) => {
+    try {
+        const { plan, credits, UserId } = req.body
         const user = await User.findById(UserId)
-        if (!user){
-                return res.status(404).json({message:"User not found"})
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
         }
         user.plan = plan
-        user.credits+=credits
-        user.totalCredits+=credits
-        user.planExpiresAt = new Date(Date.now() + 30 *24*60*60*1000)
+        user.credits += credits
+        user.totalCredits += credits
+        user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
         await user.save()
 
         const sessionId = await redis.get(`user-session-${user?._id}`)
@@ -81,7 +83,7 @@ export const updateUserPayment = async (req, res) =>{
 
         return res.status(200).json({ success: true })
     }
-    catch (error){
+    catch (error) {
         res.status(500).json({ message: "updateUserPayment server error" })
     }
 }
@@ -89,7 +91,7 @@ export const updateUserPayment = async (req, res) =>{
 export const deductCredits = async (req, res) => {
     try {
         const { userId, agent } = req.body
-        
+
         const COST = {
 
             chat: 1,
@@ -106,20 +108,20 @@ export const deductCredits = async (req, res) => {
 
         };
 
-        const user=await User.findById(userId)
+        const user = await User.findById(userId)
 
-        if(!user){
-            return res.status(400).json({message:"user not found"})
+        if (!user) {
+            return res.status(400).json({ message: "user not found" })
         }
 
-       const requiredCredits=COST[agent] || 1
-        if(user.credits<requiredCredits){
-         return res.status(400).json({message:"Not enough credits."})
+        const requiredCredits = COST[agent] || 1
+        if (user.credits < requiredCredits) {
+            return res.status(400).json({ message: "Not enough credits." })
         }
-        user.credits-=requiredCredits
+        user.credits -= requiredCredits
         await user.save()
 
-       const sessionId = await redis.get(`user-session-${user?._id}`)
+        const sessionId = await redis.get(`user-session-${user?._id}`)
         console.log("sessionId", sessionId)
         await redis.set(`session-${sessionId}`, JSON.stringify({
             userId: user._id,
@@ -132,8 +134,8 @@ export const deductCredits = async (req, res) => {
             planExpiresAt: user.planExpiresAt
         }), "EX", 7 * 24 * 60 * 60)
 
-        return res.status(200).json({ success: true ,credits:user.credits})
+        return res.status(200).json({ success: true, credits: user.credits })
     } catch (error) {
- return res.status(500).json({ message: `deduct credits error ${error}` })
+        return res.status(500).json({ message: `deduct credits error ${error}` })
     }
 }

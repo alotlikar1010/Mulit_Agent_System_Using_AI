@@ -9,6 +9,7 @@ export const protect = async (req, res, next) => {
             return res.status(400).json({ message: 'Session not found' });
         }
         const session = await redis.get(`session-${sessionId}`)
+        console.log("session", session)
         if (!session) {
             return res.status(400).json({ message: 'Session Expired' });
         }

@@ -1,10 +1,11 @@
 import express from "express"
-import { getConversation, getMessage, saveMessage, updateConversation } from "../controllers/chat.controller"
+import { createConversation, getConversation, getMessage, saveMessage, updateConversation } from "../controllers/chat.controller.js"
 const router = express.Router()
 
-router.get("/get-conversation", getConversation)
-router.get("/get-message/:conversationId", getMessage)
+router.get("/create-conversation", createConversation)
+router.get("/get-conversations", getConversation)
+router.get("/get-messages/:conversationId", getMessage)
 router.post("/save-message", saveMessage)
-router.post("/update-conversation/", updateConversation)
+router.post("/update-conversation", updateConversation)
 
 export default router

@@ -2,7 +2,8 @@ import axios from "axios"
 export const getMessages = async (conversationId) => {
 
     try {
-        const { data } = await axios.get(`${process.env.CHAT_SERVICES}/get-messages/${conversationId}`);
+        const chatServiceUrl = process.env.CHAT_SERVICE || process.env.CHAT_SERVICES;
+        const { data } = await axios.get(`${chatServiceUrl}/get-messages/${conversationId}`);
         return data;
     }
     catch (error) {
