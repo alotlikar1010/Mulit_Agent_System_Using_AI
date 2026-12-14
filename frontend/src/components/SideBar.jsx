@@ -17,6 +17,7 @@ function SideBar() {
     const { conversations, selectedConversation } = useSelector(state => state.conversation)
     const { userData } = useSelector(state => state.user)
     const [showBilling, setShowBilling] = useState(false)
+    const [showMcpConnectors, setShowMcpConnectors] = useState(false) // mcp connector
     const [mobileOpen, setMobileOpen] = useState(false)
     useEffect(() => {
         const getConv = async () => {
@@ -28,8 +29,12 @@ function SideBar() {
     }, [userData?._id])
 
     const handleCreateConversation = async () => {
-        const data = await createConversation()
-        dispatch(addConversation(data))
+        try {
+            const data = await createConversation()
+            dispatch(addConversation(data))
+        } catch (error) {
+            console.error("Failed to create conversation:", error.response?.data || error)
+        }
     }
 
 
@@ -224,9 +229,13 @@ function SideBar() {
                                         <LogOut size={16} />
                                     </button>
 
-                                    <button className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'
+                                    <button
+                                        aria-label="MCP connectors"
+                                        title="MCP connectors"
+                                        onClick={() => setShowMcpConnectors(true)}
+                                        className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'
                                     >
-                                        < Settings />
+                                        <Settings size={16} />
                                     </button>
 
 
@@ -246,6 +255,41 @@ function SideBar() {
                 open={showBilling}
                 onClose={() => setShowBilling(false)}
             />
+
+            {showMcpConnectors && (
+                <div
+                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) setShowMcpConnectors(false)
+                    }}
+                >
+                    <section
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="mcp-connectors-title"
+                        className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#13151c] p-5 shadow-2xl"
+                    >
+                        <div className="mb-5 flex items-start justify-between gap-4">
+                            <div>
+                                <h2 id="mcp-connectors-title" className="text-base font-semibold text-slate-100">MCP connectors</h2>
+                                <p className="mt-1 text-xs text-slate-500">Connectors available to your assistant.</p>
+                            </div>
+                            <button
+                                aria-label="Close MCP connectors"
+                                onClick={() => setShowMcpConnectors(false)}
+                                className="flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <div className="rounded-xl border border-dashed border-white/[0.1] px-4 py-8 text-center">
+                            <p className="text-sm font-medium text-slate-300">No MCP connectors configured</p>
+                            {/* <p className="mt-1.5 text-xs leading-5 text-slate-500">Configured MCP connectors will be listed here.</p> */}
+                            <p className="mt-1.5 text-xs leading-5 text-slate-500">Feature is not developed yet.</p>
+                        </div>
+                    </section>
+                </div>
+            )}
 
         </>
     )

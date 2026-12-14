@@ -1,8 +1,8 @@
-import {getModel} from "../config/llmModels.js"
-export const codingAgent = async(state) =>{
+import { getModel } from "../config/llmModels.js"
+export const codingAgent = async (state) => {
 
-const intentLlm = await getModel("intent");
- const intentRes=await intentLlm.invoke(`
+    const intentLlm = await getModel("intent");
+    const intentRes = await intentLlm.invoke(`
     You are an intent classifier.
 
     Return ONLY one of these values.
@@ -19,10 +19,10 @@ const intentLlm = await getModel("intent");
     ${state.prompt}
         `)
 
-    const intent=intentRes.content
-    if(intent=="CODE_GENERATION"){
-        const prompt=`
-        You are CortexAI Coding Agent.
+    const intent = intentRes.content
+    if (intent == "CODE_GENERATION") {
+        const prompt = `
+        You are LuminousAI Coding Agent.
         Generate the requested project.
 
         Default stack:
@@ -83,27 +83,28 @@ const intentLlm = await getModel("intent");
 
         User Request:
         ${state.prompt}
-        ` 
-    const res=await llm.invoke(prompt)
-    console.log(res)
-    const data=JSON.parse(res.content)
-    // await deductCredits(state.userId,"coding")
-        
+        `
+        const llm = await getModel("coding")
+        const res = await llm.invoke(prompt)
+        console.log(res)
+        const data = JSON.parse(res.content)
+        // await deductCredits(state.userId,"coding")
+
         return {
             ...state,
-            aiResponse:"Code Generated Successfully.",
-            artifacts:[
+            aiResponse: "Code Generated Successfully.",
+            artifacts: [
                 {
-                    id:Date.now(),
-                    type:"Project",
-                    files:data.files || [],
-                    title:state.prompt
+                    id: Date.now(),
+                    type: "Project",
+                    files: data.files || [],
+                    title: state.prompt
                 }
             ]
         }
     }
 
-    const res=await llm.invoke(`
+    const res = await llm.invoke(`
         The user's request is:
 
 ${intent}

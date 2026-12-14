@@ -21,11 +21,11 @@ export const login = async (req, res) => {
 
         await redis.set(`session-${sessionId}`, JSON.stringify({
             userId: user._id,
+            name: user.name,
             email: user.email,
-            avatar: user.avatar
+            avatar: user.avatar,
+            plan: user.plan
         }), "EX", 7 * 24 * 60 * 60)
-
-        // await redis.set(`user-session-${user._id}`, sessionId, "EX", 7 * 24 * 60 * 60)
 
         res.cookie("session", sessionId, {
             httpOnly: true,
