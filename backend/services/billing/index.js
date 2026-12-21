@@ -1,6 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
-import router from "./routes/billing.route.js"
+import router from "./routes/billing.routes.js"
 import connectDB from "./config/db.js"
 // import morgan from "morgan";
 // import mongoose from "mongoose";
