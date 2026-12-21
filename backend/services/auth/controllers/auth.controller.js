@@ -1,6 +1,7 @@
 import { getAuth } from "firebase-admin/auth"
 import { app } from "../config/firebase.js"
 import User from "../models/user.modal.js"
+import CreditCost from "../models/creditCost.model.js"
 import redis from "../../../shared/redis/redis.js"
 export const login = async (req, res) => {
     try {
@@ -92,31 +93,16 @@ export const deductCredits = async (req, res) => {
     try {
         const { userId, agent } = req.body
 
-        const COST = {
-
-            chat: 1,
-
-            search: 5,
-
-            coding: 10,
-
-            pdf: 10,
-
-            ppt: 10,
-
-            vision: 10
-
-        };
-
         const user = await User.findById(userId)
 
         if (!user) {
             return res.status(400).json({ message: "user not found" })
         }
 
-        const requiredCredits = COST[agent] || 1
+        const costRecord = await CreditCost.findOne({ agent })
+        const requiredCredits = costRecord?.cost ?? 20
         if (user.credits < requiredCredits) {
-            return res.status(400).json({ message: "Not enough credits." })
+            return res.status(400).json({ message: "Not enough credits. Please wait for 2 hours. or buy a plan." })
         }
         user.credits -= requiredCredits
         await user.save()
