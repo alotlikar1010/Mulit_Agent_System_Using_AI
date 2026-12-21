@@ -1,4 +1,4 @@
-import axisos from "axios";
+import axios from "axios";
 
 export const deductCredits=async (userId,agent)=>{
     try {

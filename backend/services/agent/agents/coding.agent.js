@@ -1,6 +1,7 @@
 import { getModel } from "../config/llmModels.js"
 export const codingAgent = async (state) => {
-
+try{
+    await checkAgentLimit(state.userId,"coding");
     const intentLlm = await getModel("intent");
     const intentRes = await intentLlm.invoke(`
     You are an intent classifier.
@@ -88,7 +89,7 @@ export const codingAgent = async (state) => {
         const res = await llm.invoke(prompt)
         console.log(res)
         const data = JSON.parse(res.content)
-        // await deductCredits(state.userId,"coding")
+        await deductCredits(state.userId,"coding")
 
         return {
             ...state,
@@ -106,30 +107,33 @@ export const codingAgent = async (state) => {
 
     const res = await llm.invoke(`
         The user's request is:
+        ${intent}
+        Return Markdown only.
+        Never generate project files.
+        Use headings like:
+        # Overview
+        ## Explanation
+        ## Problems
+        ## Improvements
+        ## Best Practices
+        ## Optimized Code (if needed)
+        User Request:
 
-${intent}
+        ${state.prompt} `)
 
-Return Markdown only.
-
-Never generate project files.
-
-Use headings like:
-
-# Overview
-
-## Explanation
-
-## Problems
-
-## Improvements
-
-## Best Practices
-
-## Optimized Code (if needed)
-
-User Request:
-
-${state.prompt}
-        `)
-
+    const data = res.content
+    await deductCredits(state.userId,"coding")
+    return {
+        ...state,
+        aiResponse: data,
+        artifacts: []
+    }
+} catch (error) {
+    console.log(error)
+    return {
+        ...state,
+        aiResponse: error?.data?.message || "failed to generate code",
+        artifacts: []
+    }
+}
 }

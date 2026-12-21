@@ -1,4 +1,6 @@
 import { getModel } from "../config/llmModels.js"
+import { deductCredits } from "../utils/deductCredits.js"
+import { checkAgentLimit } from "../config/agentLimit.js"
 import axios from "axios"
 export const visionAgent= async(state) =>{
 
@@ -37,7 +39,7 @@ const prompt=res.content.trim()
 const imageUrl=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`
 
 const imageRes=await axios.get(imageUrl,{responseType:"arraybuffer"})
-//await deductCredits(state.userId,"vision")
+await deductCredits(state.userId,"image")
 const buffer=Buffer.from(imageRes.data)
 const filename=`image-${Date.now()}.png`
 
