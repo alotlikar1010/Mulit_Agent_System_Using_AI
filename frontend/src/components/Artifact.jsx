@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { AnimatePresence, easeInOut, motion } from "motion/react"
 import Editor from '@monaco-editor/react';
-function Artifact() {
+function Artifact({ theme = "dark" }) {
     const [collapsed, setCollapsed] = useState(false)
     const { artifacts } = useSelector(state => state.message)
     const [tab, setTab] = useState("code")
@@ -164,7 +164,7 @@ function Artifact() {
                                 className='w-full h-full'
                             >
                                 <Editor
-                                    theme='vs-dark'
+                                    theme={theme === "light" ? "light" : "vs-dark"}
                                     language={detectLanguage(file?.name)}
                                     value={file?.content}
                                     options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13, wordWrap: "on", automaticLayout: true, scrollBeyondLastLine: false, padding: { top: 16 }, lineNumbers: "on", renderLineHighlight: "none" }}

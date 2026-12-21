@@ -1,5 +1,6 @@
 import { signInWithPopup } from 'firebase/auth'
-import React from 'react'
+import React, { useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import { auth, googleProvider } from '../utils/firebase'
 import api from '../utils/axios'
 import { FcGoogle } from "react-icons/fc";
@@ -10,6 +11,14 @@ import ChatArea from '../components/ChatArea';
 import Artifact from '../components/Artifact';
 
 function Home() {
+    const [theme, setTheme] = useState(() => localStorage.getItem('luminos-theme') || 'dark')
+
+    const toggleTheme = () => {
+        const nextTheme = theme === 'dark' ? 'light' : 'dark'
+        localStorage.setItem('luminos-theme', nextTheme)
+        setTheme(nextTheme)
+    }
+
     const { userData } = useSelector(state => state.user)
     const dispatch = useDispatch()
     console.log(userData)
@@ -35,11 +44,22 @@ function Home() {
         }
     }
     return (
-        <div className='h-screen  flex bg-[#0d0f14] text-white overflow-hidden'>
+        <div data-theme={theme} className='h-screen flex bg-[#0d0f14] text-white overflow-hidden'>
+
+            <button
+                type='button'
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                aria-pressed={theme === 'light'}
+                className='fixed top-3 right-4 z-[60] flex items-center gap-2 rounded-xl border border-white/10 bg-[#13151c] px-3 py-2 text-xs font-medium text-slate-300 shadow-lg transition-colors hover:bg-white/[0.08]'
+            >
+                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+            </button>
 
             <SideBar />
             <ChatArea />
-            <Artifact />
+            <Artifact theme={theme} />
 
 
 
