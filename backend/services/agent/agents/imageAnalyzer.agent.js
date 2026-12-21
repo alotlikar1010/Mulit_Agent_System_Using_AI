@@ -1,7 +1,7 @@
 import {getModel} from "../config/llmModels"
 import fs from "fs/promises"
 import { deductCredits } from "../utils/deductCredits.js"
-import { checkAgentLimit } from "../config/agentLimit.js"
+import { checkAgentLimit } from "../utils/agentLimit.js"
 export const imageAnalyzer =async (state) => {
      await checkAgentLimit(state.userId,"image")
     try {

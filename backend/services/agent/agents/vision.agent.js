@@ -1,6 +1,6 @@
 import { getModel } from "../config/llmModels.js"
 import { deductCredits } from "../utils/deductCredits.js"
-import { checkAgentLimit } from "../config/agentLimit.js"
+import { checkAgentLimit } from "../utils/agentLimit.js"
 import axios from "axios"
 export const visionAgent= async(state) =>{
 
